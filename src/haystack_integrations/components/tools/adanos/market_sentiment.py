@@ -74,7 +74,8 @@ class AdanosMarketSentiment:
         if timeout <= 0:
             msg = "timeout must be greater than zero."
             raise ValueError(msg)
-        self.api_key = api_key or Secret.from_env_var("ADANOS_API_KEY")
+        default = Secret.from_env_var("ADANOS_API_KEY")
+        self.api_key = api_key or default
         self.timeout = timeout
         self.api_key.resolve_value()
 

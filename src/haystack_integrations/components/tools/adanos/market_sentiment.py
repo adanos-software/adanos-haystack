@@ -145,7 +145,7 @@ class AdanosMarketSentiment:
                 f"{ADANOS_API_BASE_URL}{path}",
                 headers=self._headers(),
                 params=params,
-                timeout=httpx.Timeout(self.timeout, connect=10.0),
+                timeout=httpx.Timeout(self.timeout, connect=min(self.timeout, 10.0)),
             )
             return {"result": self._response_data(response)}
         except httpx.TimeoutException as error:
@@ -209,7 +209,7 @@ class AdanosMarketSentiment:
                     f"{ADANOS_API_BASE_URL}{path}",
                     headers=self._headers(),
                     params=params,
-                    timeout=httpx.Timeout(self.timeout, connect=10.0),
+                    timeout=httpx.Timeout(self.timeout, connect=min(self.timeout, 10.0)),
                 )
             return {"result": self._response_data(response)}
         except httpx.TimeoutException as error:

@@ -94,6 +94,16 @@ def test_fetches_crypto_sentiment(mock_get: Mock, sentiment: AdanosMarketSentime
 
 
 @patch(HTTPX_GET)
+def test_timeout_caps_sync_connect_phase(mock_get: Mock) -> None:
+    mock_get.return_value = response({"total_mentions": 100})
+    sentiment = AdanosMarketSentiment(api_key=Secret.from_token(API_KEY), timeout=1.0)
+
+    sentiment.run(operation="stats")
+
+    assert mock_get.call_args.kwargs["timeout"] == httpx.Timeout(1.0, connect=1.0)
+
+
+@patch(HTTPX_GET)
 def test_fetches_trending_with_pagination(mock_get: Mock, sentiment: AdanosMarketSentiment) -> None:
     mock_get.return_value = response([{"ticker": "AAPL"}])
 
@@ -145,6 +155,19 @@ async def test_async_request(mock_client_class: Mock, sentiment: AdanosMarketSen
 
     assert result == {"result": {"sentiment": "bullish"}}
     client.get.assert_awaited_once()
+
+
+@pytest.mark.asyncio
+@patch(HTTPX_ASYNC_CLIENT)
+async def test_timeout_caps_async_connect_phase(mock_client_class: Mock) -> None:
+    client = AsyncMock()
+    client.get.return_value = response({"total_mentions": 100})
+    mock_client_class.return_value.__aenter__.return_value = client
+    sentiment = AdanosMarketSentiment(api_key=Secret.from_token(API_KEY), timeout=1.0)
+
+    await sentiment.run_async(operation="stats")
+
+    assert client.get.call_args.kwargs["timeout"] == httpx.Timeout(1.0, connect=1.0)
 
 
 @pytest.mark.parametrize(

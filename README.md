@@ -1,80 +1,117 @@
-# Custom Component Template
+# Adanos for Haystack
 
-A template repository for creating custom [Haystack](https://haystack.deepset.ai/) components and publishing them as standalone Python packages.
+`adanos-haystack` adds Adanos stock and crypto market sentiment to Haystack pipelines and agents.
+It retrieves structured signals from Reddit, X / FinTwit, financial news, and Polymarket without
+adding trading or portfolio logic.
 
-For more details, see the Haystack documentation on [creating custom components](https://docs.haystack.deepset.ai/docs/custom-components) and [creating custom document stores](https://docs.haystack.deepset.ai/docs/creating-custom-document-stores).
+## Installation
 
-## How to use this template
-
-1. Click **[Use this template](https://github.com/deepset-ai/custom-component/generate)** to create a new repository.
-
-2. **Rename the package directory** from `src/haystack_integrations/components/example/` to match your integration. See [Namespace convention](#namespace-convention) below for the correct path.
-
-3. **Update `pyproject.toml`** — search for `TODO` comments and replace:
-   - `name`: your package name, following the `<technology>-haystack` convention (e.g. `opensearch-haystack`)
-   - `description`, `authors`, `keywords`, `project.urls`
-   - `dependencies`: add your integration-specific dependencies
-   - `tool.hatch.version.raw-options`: if you renamed directories, the version path is still derived from git tags so no change is needed here
-
-4. **Add your component code** in the renamed directory and export your classes from `__init__.py`.
-
-5. **Add tests** in `tests/` — see the skeleton in `tests/test_example.py`.
-
-6. **Search for all `TODO` comments** across the project and address them.
-
-Check out the [video walkthrough](https://www.youtube.com/watch?v=SWC0QecAMcI) for a step-by-step guide on how to use this template.
-
-## Namespace convention
-
-Haystack integrations use the `haystack_integrations` namespace package. The directory structure under `src/` determines the import path for your component.
-
-**Components** (converters, embedders, generators, rankers, etc.) use:
+```bash
+pip install adanos-haystack
 ```
-src/haystack_integrations/components/<type>/<name>/
-```
-Import path: `from haystack_integrations.components.<type>.<name> import MyComponent`
 
-Common component types: `converters`, `embedders`, `generators`, `rankers`, `retrievers`, `connectors`, `tools`, `websearch`
+Create an API key at [adanos.org/register](https://adanos.org/register) and set it in the environment:
 
-**Document stores** use a separate namespace:
+```bash
+export ADANOS_API_KEY="sk_live_your_key_here"
 ```
-src/haystack_integrations/document_stores/<name>/
+
+Free, Hobby, and Professional accounts use the same component. Adanos applies the request quota and
+historical lookback available to the API key's plan. See [pricing](https://adanos.org/pricing) for the
+current limits.
+
+## Component
+
+`AdanosMarketSentiment` supports:
+
+- sentiment for one stock or crypto asset
+- trending assets
+- aggregate market sentiment
+- comparison of multiple assets
+- asset search
+- dataset statistics
+
+Stocks can use `reddit`, `x`, `news`, or `polymarket`. Crypto sentiment uses `reddit`.
+
+```python
+from haystack_integrations.components.tools.adanos import AdanosMarketSentiment
+
+sentiment = AdanosMarketSentiment()
+result = sentiment.run(
+    operation="sentiment",
+    asset_type="stock",
+    source="news",
+    symbol="NVDA",
+    from_date="2026-07-01",
+    to_date="2026-07-07",
+)
+
+print(result["result"])
 ```
-Import path: `from haystack_integrations.document_stores.<name> import MyDocumentStore`
+
+The component supports synchronous `run` and asynchronous `run_async` calls.
+
+## Pipeline
+
+```python
+from haystack import Pipeline
+from haystack_integrations.components.tools.adanos import AdanosMarketSentiment
+
+pipeline = Pipeline()
+pipeline.add_component("sentiment", AdanosMarketSentiment())
+
+result = pipeline.run(
+    {
+        "sentiment": {
+            "operation": "trending",
+            "asset_type": "stock",
+            "source": "reddit",
+            "limit": 5,
+        }
+    }
+)
+print(result["sentiment"]["result"])
+```
+
+## Agent Tool
+
+Wrap the component with Haystack's `ComponentTool` so an Agent can choose the appropriate operation
+and inputs:
+
+```python
+from haystack.tools import ComponentTool
+from haystack_integrations.components.tools.adanos import AdanosMarketSentiment
+
+adanos_tool = ComponentTool(
+    component=AdanosMarketSentiment(),
+    name="market_sentiment",
+    description=(
+        "Get current and historical stock or crypto market sentiment from Reddit, "
+        "X / FinTwit, financial news, and Polymarket."
+    ),
+)
+```
+
+Pass `adanos_tool` to a Haystack `Agent` or a tool-capable Chat Generator.
+
+## Authentication And Errors
+
+The API key is stored as a Haystack `Secret` and sent only in the `X-API-Key` request header. HTTP
+errors expose the status code and optional Adanos request ID, but never the API key or upstream
+response body.
+
+- API reference: [api.adanos.org/docs](https://api.adanos.org/docs)
+- OpenAPI specification: [api.adanos.org/openapi.json](https://api.adanos.org/openapi.json)
+- Adanos: [adanos.org](https://adanos.org/)
 
 ## Development
 
-This project uses [Hatch](https://hatch.pypa.io/) for build and environment management.
-
 ```bash
-# Install Hatch
 pip install hatch
-
-# Format and lint
-hatch run fmt        # auto-fix
-hatch run fmt-check  # check only
-
-# Run tests
-hatch run test:unit         # unit tests only
-hatch run test:integration  # integration tests only
-hatch run test:all          # all tests
-hatch run test:cov          # with coverage
+hatch run fmt-check
+hatch run test:all
 ```
-
-## Publishing to PyPI
-
-This template includes a GitHub Actions workflow that publishes your package to PyPI when you push a version tag.
-
-1. **Add a `PYPI_API_TOKEN` secret** to your repository settings (Settings > Secrets and variables > Actions).
-
-2. **Create a version tag** and push it:
-   ```bash
-   git tag v0.1.0
-   git push origin v0.1.0
-   ```
-
-The release workflow will build and publish the package automatically.
 
 ## License
 
-`Apache-2.0` - See [LICENSE](LICENSE) for details.
+Apache-2.0

@@ -1,4 +1,4 @@
-# SPDX-FileCopyrightText: 2026-present AUTHOR <your@email.com>
+# SPDX-FileCopyrightText: 2026-present Adanos <contact@adanos.org>
 #
 # SPDX-License-Identifier: Apache-2.0
 
@@ -7,19 +7,21 @@ requires = ["hatchling", "hatch-vcs"]
 build-backend = "hatchling.build"
 
 [project]
-name = "example-haystack"  # TODO: Replace with your package name, e.g. "deepset-ai-haystack"
+name = "adanos-haystack"
 dynamic = ["version"]
-description = "A custom Haystack component"  # TODO: Replace with your description
+description = "Adanos stock and crypto market sentiment tools for Haystack pipelines and agents"
 readme = "README.md"
 requires-python = ">=3.10"
 license = "Apache-2.0"
 keywords = [
     "haystack",
-    # TODO: Add relevant keywords for your integration
+    "market-sentiment",
+    "stocks",
+    "crypto",
+    "agents",
 ]
 authors = [
-    # TODO: Replace with your name and email
-    { name = "AUTHOR", email = "your@email.com" },
+    { name = "Adanos", email = "contact@adanos.org" },
 ]
 classifiers = [
     "Development Status :: 4 - Beta",
@@ -36,14 +38,13 @@ classifiers = [
 ]
 dependencies = [
     "haystack-ai",
-    # TODO: Add your integration-specific dependencies here
+    "httpx>=0.27",
 ]
 
 [project.urls]
-# TODO: Replace with your repository URL
-Documentation = "https://github.com/your-org/example-haystack#readme"
-Issues = "https://github.com/your-org/example-haystack/issues"
-Source = "https://github.com/your-org/example-haystack"
+Documentation = "https://api.adanos.org/docs"
+Issues = "https://github.com/adanos-software/adanos-haystack/issues"
+Source = "https://github.com/adanos-software/adanos-haystack"
 
 [tool.hatch.version]
 source = "vcs"
@@ -66,6 +67,7 @@ fmt-check = "ruff check {args:.} && ruff format --check {args:.}"
 [tool.hatch.envs.test]
 dependencies = [
     "pytest",
+    "pytest-asyncio",
     "pytest-cov",
 ]
 

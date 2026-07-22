@@ -2,8 +2,6 @@
 #
 # SPDX-License-Identifier: Apache-2.0
 
-from __future__ import annotations
-
 import re
 from datetime import date
 from typing import Any, Literal
@@ -88,7 +86,7 @@ class AdanosMarketSentiment:
         return default_to_dict(self, api_key=self.api_key.to_dict(), timeout=self.timeout)
 
     @classmethod
-    def from_dict(cls, data: dict[str, Any]) -> AdanosMarketSentiment:
+    def from_dict(cls, data: dict[str, Any]) -> "AdanosMarketSentiment":
         """
         Deserialize the component from a dictionary.
 

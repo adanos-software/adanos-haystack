@@ -37,7 +37,7 @@ classifiers = [
     "Programming Language :: Python :: Implementation :: PyPy",
 ]
 dependencies = [
-    "haystack-ai",
+    "haystack-ai>=2.15.0",
     "httpx>=0.27",
 ]
 

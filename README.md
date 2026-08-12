@@ -7,7 +7,7 @@ adding trading or portfolio logic.
 ## Installation
 
 ```bash
-pip install "adanos-haystack @ git+https://github.com/adanos-software/adanos-haystack.git"
+pip install adanos-haystack
 ```
 
 Create an API key at [adanos.org/register](https://adanos.org/register) and provide it through the

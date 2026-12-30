@@ -10,11 +10,11 @@ adding trading or portfolio logic.
 pip install adanos-haystack
 ```
 
-Create an API key at [adanos.org/register](https://adanos.org/register) and provide it through the
+Create an API key at [adanos.com/register](https://adanos.com/register) and provide it through the
 `ADANOS_API_KEY` environment variable.
 
 Free, Hobby, and Professional accounts use the same component. Adanos applies the request quota and
-historical lookback available to the API key's plan. See [pricing](https://adanos.org/pricing) for the
+historical lookback available to the API key's plan. See [pricing](https://adanos.com/pricing) for the
 current limits.
 
 ## Component
@@ -99,7 +99,7 @@ response body.
 
 - API reference: [api.adanos.org/docs](https://api.adanos.org/docs)
 - OpenAPI specification: [api.adanos.org/openapi.json](https://api.adanos.org/openapi.json)
-- Adanos: [adanos.org](https://adanos.org/)
+- Adanos: [adanos.com](https://adanos.com/)
 
 ## Development
 
